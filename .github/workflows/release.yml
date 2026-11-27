@@ -38,6 +38,7 @@ jobs:
         permissions:
             contents: read
             packages: write
+
         steps:
             - name: Checkout Repository
               uses: actions/checkout@v4
@@ -52,9 +53,20 @@ jobs:
             - name: Setup Docker buildx
               uses: docker/setup-buildx-action@v4
 
-            - name: Build and push Docker image
+            - name: Build and load Docker image
               uses: docker/build-push-action@v7 
               with:
                 context: .
-                push: true
+                push: load
                 tags: ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}
+            
+            - name: Run trivy scanner
+              uses: aquasecurity/trivy-action@v0.36.0
+              with: 
+                image-ref: ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}
+                exit-code: '1'
+                scunners: 'vuln'
+                severity: 'CRITICAL'
+            
+            - name: Push Docker image
+              run: docker ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }} push 
