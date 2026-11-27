@@ -65,8 +65,8 @@ jobs:
               with: 
                 image-ref: ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}
                 exit-code: '1'
-                scunners: 'vuln'
+                scanners: 'vuln'
                 severity: 'CRITICAL'
             
             - name: Push Docker image
-              run: docker ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }} push 
+              run: docker image push ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}  
