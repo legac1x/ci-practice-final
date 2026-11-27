@@ -57,7 +57,7 @@ jobs:
               uses: docker/build-push-action@v7 
               with:
                 context: .
-                push: load
+                load: true
                 tags: ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}
             
             - name: Run trivy scanner
