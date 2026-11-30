@@ -79,6 +79,7 @@ jobs:
     deploy:
         needs: release
         runs-on: ubuntu-latest
+        environment: test
         steps:
             - name: Deploy
               env: 
@@ -98,5 +99,5 @@ jobs:
                     echo "Error github tag"
                     exit 1
                 fi
-                ssh -i ~/.ssh/deploy_final -o IdentitiesOnly=deploy_final -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER"@"$SSH_HOST"
-                sudo -n /usr/local/sbin/deploy-ci-practice-final '$GITHUB_TAG'
+                ssh -i ~/.ssh/deploy_final -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER"@"$SSH_HOST" \
+                sudo -n /usr/local/sbin/deploy-ci-practice-final "$GITHUB_TAG"
