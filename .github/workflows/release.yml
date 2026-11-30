@@ -89,12 +89,15 @@ jobs:
                 SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
                 GITHUB_TAG: ${{ needs.release.outputs.image_tag }}
               run: |
-                mkdir -p ~/.ssh/
-                chmod 700 ~/.ssh/
-                echo "$SSH_KNOWN_HOST" > ~/.ssh/known_hosts
+                mkdir -p ~/.ssh
+                chmod 700 ~/.ssh
+
+                printf '%s\n' "$SSH_KNOWN_HOST" > ~/.ssh/known_hosts
                 chmod 600 ~/.ssh/known_hosts
-                echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_final
+
+                printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_final
                 chmod 600 ~/.ssh/deploy_final
+                
                 if [[ ! "$GITHUB_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
                     echo "Error github tag"
                     exit 1
