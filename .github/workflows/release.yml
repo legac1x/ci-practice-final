@@ -38,7 +38,8 @@ jobs:
         permissions:
             contents: read
             packages: write
-
+        outputs: 
+            image_tag: ${{ steps.image_tag.outputs.image_tag }}
         steps:
             - name: Checkout Repository
               uses: actions/checkout@v4
@@ -60,6 +61,10 @@ jobs:
                 load: true
                 tags: ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}
             
+            - name: Generate tag
+              id: image_tag
+              run: echo "image_tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+            
             - name: Run trivy scanner
               uses: aquasecurity/trivy-action@v0.36.0
               with: 
@@ -70,3 +75,28 @@ jobs:
             
             - name: Push Docker image
               run: docker image push ghcr.io/${{ github.repository_owner }}/ci-practice-final:${{ github.ref_name }}  
+
+    deploy:
+        needs: release
+        runs-on: ubuntu-latest
+        steps:
+            - name: Deploy
+              env: 
+                SSH_HOST: ${{ vars.DEPLOY_HOST }}
+                SSH_USER: ${{ vars.DEPLOY_USER }}
+                SSH_KNOWN_HOST: ${{ vars.KNOWS_HOSTS }}
+                SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+                GITHUB_TAG: ${{ needs.release.outputs.image_tag }}
+              run: |
+                mkdir -p ~/.ssh/
+                chmod 700 ~/.ssh/
+                echo "$SSH_KNOWN_HOST" > ~/.ssh/known_hosts
+                chmod 600 ~/.ssh/known_hosts
+                echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_final
+                chmod 600 ~/.ssh/deploy_final
+                if [[ ! "$GITHUB_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "Error github tag"
+                    exit 1
+                fi
+                ssh -i ~/.ssh/deploy_final -o IdentitiesOnly=deploy_final -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER"@"$SSH_HOST"
+                sudo -n /usr/local/sbin/deploy-ci-practice-final '$GITHUB_TAG'
